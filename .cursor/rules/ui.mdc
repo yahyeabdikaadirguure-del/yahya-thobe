@@ -1,0 +1,40 @@
+---
+description: Styling and UI conventions for pages and components
+globs: ["app/**/*.js", "components/**/*.js", "app/globals.css"]
+alwaysApply: false
+---
+
+# UI rules
+
+## Styling
+
+- All styling lives in `app/globals.css` as plain CSS classes. Do not add
+  Tailwind, styled-components, CSS modules, or a component library.
+- Use the existing CSS custom properties for every colour and typeface:
+  `--paper --ink --ink-2 --rule --chalk --brass --alert` and
+  `--display --body --mono`. Do not introduce new hex values.
+- Reuse existing classes before writing new ones: `.wrap .display .eyebrow .spec
+  .btn .input .label .card .chip .ruler .line .notice`.
+- Inline `style` is acceptable only for one-off spacing, never for colour or type.
+
+## Visual language
+
+The design is a tailor's spec sheet: ink on cotton paper, chalk-line rules,
+measurements and prices set in mono with tabular figures. Keep new UI in that
+register. No gradients, no drop shadows, no rounded corners, no emoji.
+
+## Behaviour
+
+- Mobile first. Most customers are on phones on mobile data.
+- Server components by default. Add `"use client"` only when a file needs state,
+  effects or event handlers.
+- Keep `--swatch` fallbacks and the `onError` image fallback intact — the shop
+  runs without photos and must still look finished.
+- Respect `prefers-reduced-motion`; the block for it is already in `globals.css`.
+- Every interactive control needs a visible focus state and an accessible name.
+
+## Copy
+
+Write like the shopkeeper, not like software. Sentence case, plain verbs, no
+filler. Errors say what happened and what to do next; they do not apologise.
+Prices read `KSh 6,500`. Lengths read `56″`.

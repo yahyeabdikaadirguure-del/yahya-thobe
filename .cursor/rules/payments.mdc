@@ -1,0 +1,38 @@
+---
+description: Rules for M-Pesa, Daraja and card payment code
+globs: ["lib/mpesa.js", "lib/orders.js", "app/api/**/*.js"]
+alwaysApply: false
+---
+
+# Payment code rules
+
+This code moves real money. Bugs here cost the shop stock or cash.
+
+- Price every order with `priceOrder()` from `lib/products.js`. Do not trust
+  `price`, `total` or `amount` sent from the browser, because anyone can edit
+  those before they reach the server.
+- Return HTTP 200 from `/api/mpesa/callback` on every path, including errors.
+  Safaricom retries non-200 responses, which double-processes payments.
+- Treat callbacks as possibly duplicated. Check the order is not already `paid`
+  before marking it paid.
+- Mark an order `underpaid`, not `paid`, when the M-Pesa amount is less than the
+  order total, so nothing ships that was not fully paid for.
+- Send `Amount` to Daraja as a whole number via `Math.round()`. Daraja rejects
+  decimals.
+- Build Daraja timestamps in `Africa/Nairobi` using the existing `timestamp()`
+  helper. Do not use `new Date().toISOString()` or local server time.
+- Never log or return a consumer secret, passkey, or full customer phone number.
+- Read credentials from `process.env` only. Do not hardcode a shortcode, passkey
+  or key anywhere, including in examples or comments.
+
+## Paybill vs Till
+
+`MPESA_SHORTCODE` and `MPESA_PARTY_B` differ by account type: for a paybill both
+are the paybill number; for a till, the shortcode is the Head Office number and
+party B is the till. Do not collapse them into one variable.
+
+## When changing payment flow
+
+State clearly in your reply what happens if the customer cancels, if the phone is
+off, and if the callback never arrives. If any of those three is unhandled, the
+change is not finished.
